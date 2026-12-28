@@ -1,0 +1,10 @@
+#Data
+data/raw/
+.env.*
+
+#Virtual env
+.venv/
+
+#Python
+__ptcache__/
+*.pyc
