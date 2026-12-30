@@ -1,3 +1,4 @@
+import re
 import pandas as pd
 
 def first_dataset():
@@ -87,7 +88,18 @@ def first_dataset():
 
     show_details("Israel Adesanya")
 
-first_dataset()
+def feet_to_cm(height):
+    if pd.isna(height):
+        return pd.NA
+    
+    match = re.match(r"(\d+)'\s*(\d+)", str(height))
+
+    if match:
+        feet = int(match.group(1))
+        inches = int(match.group(2))
+        return round((feet * 12 + inches) * 2.54, 2)
+
+    return pd.NA
 
 def second_dataset():
     pd.set_option('display.max_columns', None)
@@ -111,9 +123,13 @@ def second_dataset():
         "b_total_sig_str_atmp_distance", "b_total_sig_str_landed_clinch", "b_total_sig_str_atmp_clinch", "b_total_sig_str_landed_ground", "b_total_sig_str_atmp_ground",
         "b_total_ctrl_seconds"
     ]]
+    
+    fighter["height_cm"] = fighter["height"].apply(feet_to_cm)
+    fighter["weight_kg"] = fighter["weight_lbs"].apply(lambda x: x * 0.45 if pd.notna(x) else pd.NA)
+    fighter["reach_cm"] = fighter["reach_inches"].apply(lambda x: x * 2.54 if pd.notna(x) else pd.NA)
 
     fighter = fighter[[
-        "fighter_id", "fighter_name", "height", "weight_lbs", "reach_inches", "stance", "dob"
+        "fighter_id", "fighter_name", "height_cm", "weight_kg", "reach_cm", "stance", "dob"
     ]]
 
     master.info()
@@ -123,7 +139,6 @@ def second_dataset():
     exclude = ["event_name", "event_date", "event_location", "weight_class", "title_fight", "method", "finish_round", "finish_time", "time_format"]
     columns = master.columns.difference(exclude)
     master[columns] = master[columns].replace(0, pd.NA)
-    master[""]
 
     fighter.info()
     print(fighter.shape)
@@ -153,5 +168,8 @@ def second_dataset():
     show_details("Alex Pereira")
     show_details("Brock Lesnar")
     show_details("Alistair Overeem")
+
+    print(set(master["weight_class"]))
+    print(len(set(master["weight_class"])))
 
 second_dataset()
