@@ -14,6 +14,23 @@ def feet_to_cm(height):
 
     return pd.NA
 
+def min_to_sec(time):
+    if pd.isna(time):
+        return pd.NA
+
+    match = re.match(r"^(\d+):(\d{1,2})$", str(time).strip())
+
+    if match:
+        minutes = int(match.group(1))
+        seconds = int(match.group(2))
+
+        if seconds >= 60:
+            return pd.NA
+
+        return minutes * 60 + seconds
+    
+    return pd.NA
+
 def standard_weight_class(weight_class):
     if pd.isna(weight_class):
         return pd.NA
@@ -66,10 +83,11 @@ def dataset_processing():
     fighter = pd.read_csv("data/raw/fighter.csv")
 
     master["str_weight_class"] = master["weight_class"].apply(standard_weight_class)
+    master["finish_time_sec"] = master["finish_time"].apply(min_to_sec)
 
     master = master[[
         "event_name", "event_date", "event_location", "str_weight_class", "weight_class", "title_fight", "r_fighter_id", "b_fighter_id", "winner_id", "method", "finish_round",
-        "finish_time", "time_format", 
+        "finish_time_sec", 
         "r_total_kd", "r_total_sig_landed", "r_total_sig_atmp", "r_total_total_str_landed", "r_total_total_str_atmp", 
         "r_total_td_success", "r_total_td_atmp", "r_total_sub_att", "r_total_rev", "r_total_sig_str_landed_head", "r_total_sig_str_atmp_head",
         "r_total_sig_str_landed_body", "r_total_sig_str_atmp_body", "r_total_sig_str_landed_leg", "r_total_sig_str_atmp_leg", "r_total_sig_str_landed_distance",
@@ -107,5 +125,5 @@ def dataset_processing():
 
     fighter.to_csv("data/processed/fighter.csv", index=False)
     master.to_csv("data/processed/fightes.csv", index=False)
-    
+
 dataset_processing()
